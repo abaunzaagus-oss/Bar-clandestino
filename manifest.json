@@ -1,0 +1,18 @@
+{
+  "name": "Bar Clandestino",
+  "short_name": "Bar Clandestino",
+  "description": "Juego de fiesta: vendé objetos absurdos en un bar mafioso. El que menos vende, pierde.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#120b09",
+  "theme_color": "#120b09",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
