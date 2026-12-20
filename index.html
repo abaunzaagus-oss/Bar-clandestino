@@ -2035,7 +2035,7 @@ function seasonHat(h,c){const{add,top,eq,Hh,W,D,Rc,R,kn,Wk,Dk,bb,T}=c,base=kn?to
   else if(h==='calabaza'){const p=add(new T.SphereGeometry(Math.max(W,D)*.66,16,12),'#ff8a1e',0,top-Hh*.32,0);p.scale.set(1,.85,1);add(new T.CylinderGeometry(W*.05,W*.06,Hh*.2,6),'#3a6a1a',0,top+Hh*.18,0);[[-.18,.0],[.18,.0]].forEach(([x])=>add(new T.ConeGeometry(W*.08,W*.1,3),'#2a1006',W*x,top-Hh*.3,D*.6+W*.02,Math.PI/2,0,0,0,1));add(new T.BoxGeometry(W*.36,W*.06,W*.02),'#2a1006',0,top-Hh*.52,D*.62,0,0,0,0,1)}
   else if(h==='murcielago'){[-1,1].forEach(sx=>{add(new T.ConeGeometry(W*.14,Hh*.5,3),'#151515',sx*W*.32,top+Hh*.2,0,0,0,-sx*.25)});add(kn?new T.BoxGeometry(Wk*1.02,Hh*.08,Dk*1.02):new T.CylinderGeometry(Rc*.96,Rc*.96,Hh*.08,20),'#151515',0,kn?bb+Hh*.04:eq,0)}
   else if(h==='flores'){const n=10,rr=kn?Math.max(Wk,Dk)*.52:Rc*.9,cols=['#ff7bd5','#ffd23f','#f4efe4','#e23440','#7a3cff'];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;add(new T.SphereGeometry(W*.08,8,6),cols[i%cols.length],Math.cos(t)*rr,(kn?top:eq+Hh*.12)+Hh*.02,Math.sin(t)*rr);add(new T.SphereGeometry(W*.05,6,5),'#2fa84a',Math.cos(t+.3)*rr,(kn?top:eq+Hh*.12),Math.sin(t+.3)*rr)}}
-  else if(h==='playa'){const b=kn?top:eq+Hh*.08;add(new T.CylinderGeometry(Math.max(W,D)*1.0,Math.max(W,D)*1.02,Hh*.04,24),'#e8c97a',0,b+Hh*.01,0);add(new T.CylinderGeometry(Math.max(W,D)*.42,Math.max(W,D)*.5,Hh*.28,20),'#e8c97a',0,b+Hh*.16,0);add(new T.CylinderGeometry(Math.max(W,D)*.51,Math.max(W,D)*.51,Hh*.07,20),'#2b6bd6',0,b+Hh*.06,0)}
+  else if(h==='playa'){const b=top-Hh*.07,r=Math.max(W,D)/2;add(new T.CylinderGeometry(r*1.65,r*1.7,Hh*.04,24),'#e8c97a',0,b,0);add(new T.CylinderGeometry(r*.75,r*.92,Hh*.28,20),'#e8c97a',0,b+Hh*.15,0);add(new T.CylinderGeometry(r*.93,r*.93,Hh*.07,20),'#2b6bd6',0,b+Hh*.05,0)}
 }
 function dress(o,w,k,a){
   if(!a.h&&!a.f&&!a.n&&!a.m&&!a.w)return;
@@ -2049,53 +2049,62 @@ function dress(o,w,k,a){
     const kn=k.indexOf('male_')>=0;
   const hp0=new T.Vector3(),sv0=new T.Vector3();hb.getWorldPosition(hp0);hb.getWorldScale(sv0);const su=sv0.x;
   /* los chicos y chicas comparten esqueleto: la cara siempre está en el mismo lugar respecto del hueso de la cabeza */
-  const W=kn?Math.min(bx.max.x-bx.min.x,.453*su*1.2):bx.max.x-bx.min.x,D=kn?Math.min(bx.max.z-bx.min.z,.34*su*1.45):bx.max.z-bx.min.z,Hh=kn?.378*su:bx.max.y-bx.min.y,top=bx.max.y,bot=kn?hp0.y:bx.min.y,front=bx.max.z,cx=kn?hp0.x:(bx.max.x+bx.min.x)/2,cz=(bx.max.z+bx.min.z)/2,cy=(top+bot)/2;
-  const Rc=kn?Math.hypot(W/2,D/2)*1.04:Math.max(W,D)/2*1.04,R=Math.max(W,D)/2,eyeY=kn?hp0.y+.174*su:bot+Hh*.52,fz=front+Math.max(W,D)*.015,col=a.c;
+  let W=kn?Math.min(bx.max.x-bx.min.x,.453*su*1.2):bx.max.x-bx.min.x,D=kn?Math.min(bx.max.z-bx.min.z,.34*su*1.45):bx.max.z-bx.min.z,Hh=kn?.378*su:bx.max.y-bx.min.y,top=bx.max.y,bot=kn?hp0.y:bx.min.y,front=bx.max.z,cx=kn?hp0.x:(bx.max.x+bx.min.x)/2,cz=(bx.max.z+bx.min.z)/2,cy=(top+bot)/2;
+  let Rc=kn?Math.hypot(W/2,D/2)*1.04:Math.max(W,D)/2*1.04,R=Math.max(W,D)/2,eyeY=kn?hp0.y+.174*su:bot+Hh*.52,fz=front+Math.max(W,D)*.015,col=a.c;
+  /* se mide la superficie real (pelo incluido, sombreros propios escondidos) para que nada flote ni atraviese */
+  if(a.h&&!kn)o.traverse(c=>{if(c.isMesh&&/(_Hat|_Helmet|_Hood)$/.test(c.name))c.visible=false});
+  const W00=W,D00=D,T00=top;
+  let HX=0,HZ0=1e9,HZ1=-1e9;
+  {let tR=-1e9,fR=-1e9,fx=0;const v=new T.Vector3();o.traverse(m=>{if(!m.isMesh||!m.visible||!m.geometry||!m.geometry.attributes.position)return;let p=m,ok=true;while(p){if(p.visible===false)ok=false;p=p.parent}if(!ok)return;const pa=m.geometry.attributes.position,sk=m.isSkinnedMesh&&m.boneTransform;if(sk)m.skeleton.update();
+    for(let i=0;i<pa.count;i++){if(sk)m.boneTransform(i,v);else v.fromBufferAttribute(pa,i);v.applyMatrix4(m.matrixWorld);const dx=Math.abs(v.x-cx);if((kn?dx>W*.15&&dx<W*.32:dx<W*.3)&&Math.abs(v.z-cz)<D*.32&&v.y>eyeY&&v.y<top+Hh*.6&&v.y>tR)tR=v.y;if(dx<W*.4&&Math.abs(v.y-eyeY)<Hh*.1&&v.z<cz+D&&v.z>fR)fR=v.z;if(v.y>eyeY+Hh*.06&&v.y<top+Hh*.6&&dx<W*.75&&Math.abs(v.z-cz)<D*.9){if(dx>HX)HX=dx;if(v.z<HZ0)HZ0=v.z;if(v.z>HZ1)HZ1=v.z}if(Math.abs(v.y-eyeY)<Hh*.12&&v.z>cz+D*.05&&v.z<cz+D&&dx<W*.7&&dx>fx)fx=dx}});
+    if(tR>eyeY)top=tR;if(fR>cz)fz=fR+W*.03;cy=(top+bot)/2;if(fx>W*.25&&fx*2<W*1.3){const r=fx*2/W;W=fx*2;if(kn)D*=r;R=Math.max(W,D)/2;Rc=kn?Math.hypot(W/2,D/2)*1.04:Math.max(W,D)/2*1.04}}
   const g=new T.Group();
   const M=(c,mt,em)=>em?new T.MeshBasicMaterial({color:c}):pmat(c,mt);
   const add=(geo,c,x,y,z,rx,ry,rz,mt,em)=>{const m=new T.Mesh(geo,M(c,mt,em));m.position.set(cx+(x||0),y||0,cz+(z||0));m.rotation.set(rx||0,ry||0,rz||0);g.add(m);return m};
   const dome=(c,sy,eq,mt)=>{const m=add(new T.SphereGeometry(Rc,24,12,0,Math.PI*2,0,Math.PI/2),c,0,eq,0,0,0,0,mt);m.scale.y=sy;return m};
   const eq=top-Hh*(kn?.16:.24);
   /* personajes de fantasía: si te ponés un gorro, se esconde su sombrero o casco propio */
-  if(a.h&&!kn)o.traverse(c=>{if(c.isMesh&&/(_Hat|_Helmet|_Hood)$/.test(c.name))c.visible=false});
   /* chicos y chicas: cabeza cuadrada, gorros cuadrados que la abrazan sin atravesarla */
   const bb=Math.max(eyeY+Hh*.15,top-Hh*.3),Wk=W*1.07,Dk=D*1.07;
   const shell=(c,y0,y1,sx,sz,mt)=>add(new T.BoxGeometry(Wk*(sx||1),y1-y0,Dk*(sz||1)),c,0,(y0+y1)/2,0,0,0,0,mt);
+  const bbO=Math.max(eyeY+Hh*.15,T00-Hh*.3);
   if(kn&&['gorra','lana','vikingo','chef','corona','auris','pirata'].includes(a.h)){
-    switch(a.h){
+    /* gorros que abrazan la cabeza: usan la medida de la cabeza con pelo; los auriculares, la medida justa */
+    ((top,W,D,Wk,Dk,bb)=>{const shell=(c,y0,y1,sx,sz,mt)=>add(new T.BoxGeometry(Wk*(sx||1),y1-y0,Dk*(sz||1)),c,0,(y0+y1)/2,0,0,0,0,mt);switch(a.h){
       case 'pirata':shell('#151515',bb,top+Hh*.12);add(new T.BoxGeometry(Wk*1.22,Hh*.26,W*.06),'#151515',0,bb+Hh*.18,Dk/2+W*.03,-.25);add(new T.BoxGeometry(Wk*1.22,Hh*.03,W*.065),'#e8c33a',0,bb+Hh*.3,Dk/2+W*.06,-.25,0,0,1);add(new T.SphereGeometry(W*.07,10,8),'#f4efe4',0,bb+Hh*.18,Dk/2+W*.08);break;
       case 'gorra':shell(col,bb,top+Hh*.07);add(new T.BoxGeometry(Wk*.9,Hh*.05,D*.55),col,0,bb+Hh*.025,Dk/2+D*.24);add(new T.BoxGeometry(W*.12,Hh*.05,W*.12),'#f4efe4',0,top+Hh*.095,0);break;
-      case 'lana':{const b0=Math.max(eyeY+Hh*.13,top-Hh*.34);shell(col,b0,top+Hh*.13);shell('#f4efe4',b0,b0+Hh*.14,1.04,1.04);add(new T.SphereGeometry(W*.13,12,10),'#f4efe4',0,top+Hh*.22,0);break}
+      case 'lana':{const b0=bb;shell(col,b0,top+Hh*.13);shell('#f4efe4',b0,b0+Hh*.14,1.04,1.04);add(new T.SphereGeometry(W*.13,12,10),'#f4efe4',0,top+Hh*.22,0);break}
       case 'vikingo':shell('#9aa0a8',bb,top+Hh*.1,1,1,1);shell('#6b6f75',bb,bb+Hh*.1,1.04,1.04,1);add(new T.BoxGeometry(W*.1,Hh*.36,W*.06),'#6b6f75',0,bb-Hh*.12,Dk/2+W*.02,0,0,0,1);
         add(new T.ConeGeometry(W*.1,Hh*.5,10),'#f4efe4',-Wk/2-W*.08,top-Hh*.02,0,0,0,.9);add(new T.ConeGeometry(W*.1,Hh*.5,10),'#f4efe4',Wk/2+W*.08,top-Hh*.02,0,0,0,-.9);break;
-      case 'chef':shell('#ffffff',top-Hh*.1,top+Hh*.18,.98,.98);add(new T.SphereGeometry(W*.5,18,12),'#ffffff',0,top+Hh*.27,0).scale.set(1,.42,D/W);break;
+      case 'chef':shell('#ffffff',bb,top+Hh*.12,1,1);add(new T.SphereGeometry(Wk*.55,18,12),'#ffffff',0,top+Hh*.2,0).scale.set(1,.45,Dk/Wk);break;
       case 'corona':{const h=Hh*.2,ring=new T.Mesh(new T.CylinderGeometry(.7071,.7071,1,4,1,true),M('#e8c33a',1));ring.rotation.y=Math.PI/4;const rg=new T.Group();rg.add(ring);rg.scale.set(Wk*1.01,h,Dk*1.01);rg.position.set(cx,top+h*.35,cz);g.add(rg);
         [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5],[0,.5],[0,-.5],[.5,0],[-.5,0]].forEach(([x,z])=>add(new T.ConeGeometry(W*.07,Hh*.2,6),'#e8c33a',x*Wk,top+h*.85+Hh*.08,z*Dk,0,0,0,1));add(new T.SphereGeometry(W*.06,10,8),'#e23440',0,top+h*.35,Dk/2+W*.02);break}
-      case 'auris':{const ra=Wk/2+W*.06,cyy=eyeY+Hh*.12;add(new T.TorusGeometry(ra,W*.045,8,24,Math.PI),'#151515',0,cyy+(top-cyy)*.0,0).scale.y=(top-cyy+Hh*.12)/ra;add(new T.BoxGeometry(W*.12,Hh*.32,D*.42),col,-ra,cyy,0);add(new T.BoxGeometry(W*.12,Hh*.32,D*.42),col,ra,cyy,0);break}
-    }
-  }else if(SACC[a.h])seasonHat(a.h,{add,cx,cz,top,eq,Hh,W,D,Rc,R,eyeY,kn,Wk,Dk,bb,M,T,g});
+      case 'auris':{const ey=eyeY-Hh*.04,sx=Wk/2+W*.035,tb=top+Hh*.035;add(new T.BoxGeometry(Wk*.98,Hh*.07,D*.2),'#151515',0,tb,0);[-1,1].forEach(k=>{add(new T.BoxGeometry(W*.06,tb-ey,D*.18),'#151515',k*sx,(tb+ey)/2,0);add(new T.BoxGeometry(W*.13,Hh*.34,D*.46),col,k*(Wk/2+W*.065),ey,0);add(new T.BoxGeometry(W*.03,Hh*.26,D*.36),'#151515',k*(Wk/2+W*.135),ey,0)});break}
+    }})(...(a.h==='auris'||!HX?[top,W,D,Wk,Dk,bb]:[top,W,D,HX*2*1.05,(HZ1-HZ0)*1.05,eyeY+Hh*.13]));
+  }else if(SACC[a.h])seasonHat(a.h,kn&&HX&&a.h!=='playa'?{add,cx,cz,top,eq,Hh,W,D,Rc:Math.hypot(HX,(HZ1-HZ0)/2)*1.02,R,eyeY,kn,Wk:HX*2*1.05,Dk:(HZ1-HZ0)*1.05,bb:eyeY+Hh*.13,M,T,g}:{add,cx,cz,top,eq,Hh,W,D,Rc,R,eyeY,kn,Wk,Dk,bb,M,T,g});
   else switch(a.h){
     case 'gorra':dome(col,.62,eq);add(new T.BoxGeometry(W*.86,Hh*.05,D*.62),col,0,eq+Hh*.02,D*.72);break;
-    case 'galera':add(new T.CylinderGeometry(Rc*1.15,Rc*1.15,Hh*.05,28),'#0b0b0d',0,top+Hh*.02,0);add(new T.CylinderGeometry(R*.78,R*.82,Hh*.62,24),'#0b0b0d',0,top+Hh*.34,0);add(new T.CylinderGeometry(R*.84,R*.84,Hh*.1,24),col,0,top+Hh*.1,0);break;
-    case 'cowboy':{const tb=kn?top:eq+Hh*.08;add(new T.CylinderGeometry(Rc*1.32,Rc*1.36,Hh*.05,28),'#8a5a2e',0,tb+Hh*.01,0);add(new T.CylinderGeometry(Rc*.55,Rc*.66,Hh*.32,22),'#8a5a2e',0,tb+Hh*.18,0);add(new T.CylinderGeometry(Rc*.67,Rc*.67,Hh*.07,22),col,0,tb+Hh*.06,0);break}
+    case 'galera':{const b=top-Hh*.05;add(new T.CylinderGeometry(R*1.4,R*1.4,Hh*.05,28),'#0b0b0d',0,b,0);add(new T.CylinderGeometry(R*.86,R*.9,Hh*.55,24),'#0b0b0d',0,b+Hh*.29,0);add(new T.CylinderGeometry(R*.92,R*.92,Hh*.1,24),col,0,b+Hh*.08,0);break}
+    case 'cowboy':{const tb=top-Hh*.07;add(new T.CylinderGeometry(R*1.7,R*1.75,Hh*.05,28),'#8a5a2e',0,tb,0);add(new T.CylinderGeometry(R*.72,R*.9,Hh*.34,22),'#8a5a2e',0,tb+Hh*.18,0);add(new T.CylinderGeometry(R*.92,R*.92,Hh*.07,22),col,0,tb+Hh*.05,0);break}
     case 'corona':{const cy0=eq+Hh*.04;add(new T.CylinderGeometry(Rc*.92,Rc*.92,Hh*.2,24,1,true),'#e8c33a',0,cy0,0,0,0,0,1);for(let i=0;i<8;i++){const t=i/8*Math.PI*2;add(new T.ConeGeometry(Rc*.12,Hh*.2,8),'#e8c33a',Math.cos(t)*Rc*.88,cy0+Hh*.2,Math.sin(t)*Rc*.88,0,0,0,1)}add(new T.SphereGeometry(Rc*.08,10,8),'#e23440',0,cy0,Rc*.93);break}
     case 'lana':dome(col,.78,eq);add(new T.CylinderGeometry(Rc*1.04,Rc*1.04,Hh*.12,24),'#f4efe4',0,eq,0);add(new T.SphereGeometry(Rc*.24,12,10),'#f4efe4',0,eq+Rc*.8,0);break;
     case 'fiesta':add(new T.ConeGeometry(R*.62,Hh*.8,20),col,0,top+Hh*.38,0,0,0,.1);add(new T.SphereGeometry(R*.15,10,8),'#ffd23f',-Hh*.08,top+Hh*.78,0);break;
     case 'vikingo':dome('#9aa0a8',.7,eq,1);add(new T.CylinderGeometry(Rc*1.04,Rc*1.04,Hh*.1,24),'#6b6f75',0,eq,0,0,0,0,1);add(new T.ConeGeometry(R*.2,Hh*.55,10),'#f4efe4',-Rc*1.05,eq+Hh*.25,0,0,0,.95);add(new T.ConeGeometry(R*.2,Hh*.55,10),'#f4efe4',Rc*1.05,eq+Hh*.25,0,0,0,-.95);break;
-    case 'cuernos':add(new T.ConeGeometry(R*.17,Hh*.42,10),'#b3121c',-W*.32,top+Hh*.15,0,0,0,.35);add(new T.ConeGeometry(R*.17,Hh*.42,10),'#b3121c',W*.32,top+Hh*.15,0,0,0,-.35);break;
+    case 'cuernos':add(new T.ConeGeometry(R*.17,Hh*.42,10),'#b3121c',-W*.3,top+Hh*.12,0,0,0,.35);add(new T.ConeGeometry(R*.17,Hh*.42,10),'#b3121c',W*.3,top+Hh*.12,0,0,0,-.35);break;
     case 'aureola':add(new T.TorusGeometry(R*.75,R*.07,8,28),'#ffe14a',0,top+Hh*.35,0,Math.PI/2,0,0,0,1);break;
     case 'auris':{const ra=Math.max(W/2,top-cy)*1.12;add(new T.TorusGeometry(ra,R*.07,8,24,Math.PI),'#151515',0,cy,0);add(new T.CylinderGeometry(R*.3,R*.3,R*.22,16),col,-ra,cy,0,0,0,Math.PI/2);add(new T.CylinderGeometry(R*.3,R*.3,R*.22,16),col,ra,cy,0,0,0,Math.PI/2);break}
     case 'chef':add(new T.CylinderGeometry(Rc*.92,Rc*.92,Hh*.26,24),'#ffffff',0,eq+Hh*.12,0);add(new T.SphereGeometry(Rc*.98,18,12),'#ffffff',0,eq+Hh*.32,0).scale.y=.5;break;
     case 'pirata':{const m=add(new T.CylinderGeometry(Rc*1.15,Rc*1.15,Hh*.28,3),'#151515',0,eq+Hh*.14,0,0,Math.PI/6,0);m.scale.z=.75;add(new T.SphereGeometry(R*.12,10,8),'#f4efe4',0,eq+Hh*.16,Rc*.86);break}
   }
+  const ex=W*(kn?.235:.2),hw=kn?Wk/2+W*.005:W*.45,lz=fz-cz,temples=(c,lr)=>{[-1,1].forEach(k=>{add(new T.BoxGeometry(Math.max(.001,hw-ex-lr),W*.03,W*.03),c,k*(ex+lr+(hw-ex-lr)/2),eyeY+Hh*.02,lz);const L=lz+D*.05;add(new T.BoxGeometry(W*.03,W*.035,L),c,k*hw,eyeY+Hh*.02,lz-L/2)})};
   switch(a.f){
-    case 'sol':add(new T.BoxGeometry(W*.3,Hh*.15,W*.04),'#050505',-W*.2,eyeY,fz-cz);add(new T.BoxGeometry(W*.3,Hh*.15,W*.04),'#050505',W*.2,eyeY,fz-cz);add(new T.BoxGeometry(W*.14,Hh*.03,W*.03),'#151515',0,eyeY+Hh*.04,fz-cz);break;
-    case 'redondos':add(new T.TorusGeometry(W*.12,W*.018,8,20),'#151515',-W*.2,eyeY,fz-cz);add(new T.TorusGeometry(W*.12,W*.018,8,20),'#151515',W*.2,eyeY,fz-cz);add(new T.BoxGeometry(W*.14,W*.02,W*.02),'#151515',0,eyeY,fz-cz);break;
+    case 'sol':{const lw=W*.2,eyeY0=eyeY;eyeY-=Hh*.035;[-1,1].forEach(k=>{add(new T.BoxGeometry(lw,Hh*.14,W*.035),'#0a0a0c',k*ex,eyeY,lz,0,0,0,1);add(new T.BoxGeometry(lw*1.08,Hh*.03,W*.045),'#151515',k*ex,eyeY+Hh*.075,lz)});add(new T.BoxGeometry(Math.max(.001,2*ex-lw),Hh*.03,W*.04),'#151515',0,eyeY+Hh*.05,lz);temples('#151515',lw/2);eyeY=eyeY0;break}
+    case 'redondos':{const lr=W*.1;[-1,1].forEach(k=>add(new T.TorusGeometry(lr,W*.016,8,24),'#151515',k*ex,eyeY,lz));add(new T.BoxGeometry(Math.max(.001,2*(ex-lr)),W*.02,W*.02),'#151515',0,eyeY+lr*.2,lz);temples('#151515',lr);break}
     case 'bigote':add(new T.BoxGeometry(W*.4,Hh*.07,W*.05),'#3a2216',0,eyeY-Hh*.2,fz-cz);add(new T.BoxGeometry(W*.15,Hh*.06,W*.05),'#3a2216',-W*.24,eyeY-Hh*.24,fz-cz,0,0,.5);add(new T.BoxGeometry(W*.15,Hh*.06,W*.05),'#3a2216',W*.24,eyeY-Hh*.24,fz-cz,0,0,-.5);break;
-    case 'monoculo':add(new T.TorusGeometry(W*.12,W*.022,8,20),'#e8c33a',W*.2,eyeY,fz-cz,0,0,0,1);add(new T.CylinderGeometry(W*.006,W*.006,Hh*.4,4),'#e8c33a',W*.3,eyeY-Hh*.22,fz-cz,0,0,.3,1);break;
+    case 'monoculo':add(new T.TorusGeometry(W*.1,W*.02,8,20),'#e8c33a',ex,eyeY,lz,0,0,0,1);add(new T.CylinderGeometry(W*.006,W*.006,Hh*.4,4),'#e8c33a',ex+W*.08,eyeY-Hh*.22,lz,0,0,.3,1);break;
     case 'antifaz':add(new T.BoxGeometry(W*1.04,Hh*.16,D*1.04),'#151515',0,eyeY,0);break;
     case 'payaso':add(new T.SphereGeometry(W*.1,14,10),'#e23440',0,eyeY-Hh*.1,fz-cz+W*.05);break;
-    case 'parche':add(new T.CylinderGeometry(W*.12,W*.12,W*.03,16),'#050505',W*.2,eyeY,fz-cz,Math.PI/2);{const m=add(new T.BoxGeometry(W*1.04,Hh*.03,D*1.04),'#050505',0,eyeY+Hh*.06,0,0,0,-.3);m.material=pmat('#050505')}break;
+    case 'parche':add(new T.CylinderGeometry(W*.11,W*.11,W*.03,16),'#050505',ex,eyeY,lz,Math.PI/2);{const m=add(new T.BoxGeometry(W*1.04,Hh*.03,D*1.04),'#050505',0,eyeY+Hh*.06,0,0,0,-.3);m.material=pmat('#050505')}break;
   }
   const ny=bot-Hh*.02,nr=Math.min(W,D)*.42;
   switch(a.n){
