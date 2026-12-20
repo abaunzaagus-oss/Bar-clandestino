@@ -1,5 +1,5 @@
 /* Bar Clandestino: guarda el juego para que abra rápido; siempre intenta traer la versión nueva primero */
-const C='bar-clandestino-v1';
+const C='bar-clandestino-v2';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png'])).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
